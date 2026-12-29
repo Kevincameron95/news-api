@@ -1,17 +1,10 @@
 import { createHash } from 'node:crypto';
-import { JSDOM } from 'jsdom';
-
-const decoder = new JSDOM('').window.document.createElement('textarea');
+import { decodeHTML } from 'entities';
 
 /** Plain text from a string that may contain HTML tags and entities. */
 export function plain(value, max = 400) {
   if (value === undefined || value === null) return '';
-  let text = String(value);
-  if (/&[#\w]+;/.test(text)) {
-    decoder.innerHTML = text.replace(/</g, '&lt;');
-    text = decoder.value;
-  }
-  text = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  let text = decodeHTML(String(value)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…` : text;
 }
 

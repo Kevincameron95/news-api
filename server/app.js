@@ -44,7 +44,7 @@ export function createApp({ demo = false } = {}) {
     const recent = [...stories].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')).slice(0, MAX_STORIES / 2);
     const kept = [...new Set([...popular, ...recent])];
     remember(kept);
-    res.json({ stories: kept.map(({ body, opaque, ...story }) => story), sources });
+    res.json({ stories: kept.map(({ body, opaque, related, ...story }) => story), sources });
   });
 
   app.get('/api/community', async (req, res) => {

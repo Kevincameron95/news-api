@@ -1,7 +1,7 @@
 // The single way out to the network: timeouts, size caps, and errors that never
 // contain the URL (many news APIs take the key in the query string).
 
-const USER_AGENT = 'Mozilla/5.0 (compatible; Newsworld/2.0; personal news reader)';
+const USER_AGENT = 'Newsworld/2.0';
 let fetchImpl = (...args) => fetch(...args);
 
 /** Swap the network for fixtures (tests and `npm run demo`). */

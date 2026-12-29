@@ -8,7 +8,7 @@
 // To add one, append to this list. Nothing else needs to change.
 
 import { getJson, withParams, UpstreamError } from './http.js';
-import { article } from './article.js';
+import { article, plain, webUrl } from './article.js';
 import { readFeed } from './rss.js';
 import { feeds } from './feeds.js';
 import { topics } from './catalog.js';
@@ -36,7 +36,8 @@ export const providers = [
       return items.map((item) => ({
         ...item,
         title: item.source ? item.title.replace(` - ${item.source}`, '') : item.title,
-        description: '', // just the headline again, as HTML
+        description: '', // an HTML list of related reports, not a summary
+        related: relatedReports(item.description),
         opaque: true, // links to a Google redirect page, so reader view can't follow it
       }));
     },
@@ -234,6 +235,13 @@ export const providers = [
     },
   },
 ];
+
+/** Google groups reports of one event: [{ source, url }] from its description HTML. */
+export function relatedReports(html) {
+  return [...html.matchAll(/<a href="([^"]+)"[^>]*>.*?<\/a>.*?<font[^>]*>(.*?)<\/font>/g)]
+    .map(([, url, source]) => ({ source: plain(source, 80), url: webUrl(url) }))
+    .filter((r) => r.source && r.url);
+}
 
 // GDELT allows one request every five seconds.
 export const pacing = { gdelt: 5200 }; // no wait needed against fixtures

@@ -38,7 +38,7 @@ export function mergeStories(lists) {
   return groups.map(({ items, prominence }) => {
     const lead = items.reduce((best, item) => (quality(item) > quality(best) ? item : best));
     const outlets = new Map();
-    for (const item of [lead, ...items]) {
+    for (const item of [lead, ...items, ...items.flatMap((i) => i.related ?? [])]) {
       const name = item.source.toLowerCase();
       if (!outlets.has(name)) outlets.set(name, { source: item.source, url: item.url });
     }

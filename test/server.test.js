@@ -33,6 +33,8 @@ test('merges the same story from several outlets', async () => {
   assert.ok(sources.every((s) => s.ok), JSON.stringify(sources));
   assert.equal(stories.filter((s) => /battery design/.test(s.title)).length, 1);
   assert.ok(stories[0].coverage.length > 1);
+  assert.ok(stories[0].coverage.some((c) => c.source === 'Sample & Sons')); // from Google's own grouping
+  assert.ok(stories.every((s) => !('related' in s)));
   assert.ok(stories.every((s) => !('body' in s) && s.url.startsWith('https://')));
 });
 

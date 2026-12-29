@@ -21,7 +21,7 @@ const image = (i) => `https://picsum.photos/seed/newsworld${i}/960/540`;
 
 const rss = (url, site, { source, picture } = {}) => `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Sample</title>
 ${pool(url).map((t, i) => `<item><title>${t}${source ? ` - ${source}` : ''}</title><link>https://${site}/${slug(t)}</link>
-<description><![CDATA[${source ? `<a href="https://x.example">${t}</a>` : `<p>${blurb}</p>`}]]></description><pubDate>${when(i * 1.7 + site.length / 9).toUTCString()}</pubDate>
+<description><![CDATA[${source ? `<ol><li><a href="https://x.example" target="_blank">${t}</a>&nbsp;<font color="#6f6f6f">${source}</font></li><li><a href="https://y.example/1" target="_blank">Another angle</a>&nbsp;<font color="#6f6f6f">Sample &amp; Sons</font></li></ol>` : `<p>${blurb}</p>`}]]></description><pubDate>${when(i * 1.7 + site.length / 9).toUTCString()}</pubDate>
 ${source ? `<source url="https://x.example">${source}</source>` : ''}${picture && i % 4 !== 3 ? `<media:thumbnail url="${image(i)}" width="640"/>` : ''}</item>`).join('\n')}</channel></rss>`;
 
 const post = (t, i) => ({ t, votes: Math.round(2400 / (i + 1)) + 7, comments: Math.round(600 / (i + 2)) });

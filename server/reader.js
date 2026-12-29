@@ -3,7 +3,7 @@
 
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
-import { JSDOM } from 'jsdom';
+import { parseHTML } from 'linkedom';
 import { Readability } from '@mozilla/readability';
 import { request, readText, UpstreamError } from './http.js';
 import { cached } from './cache.js';
@@ -72,21 +72,17 @@ async function extract(startUrl) {
       await res.body?.cancel();
       throw new UpstreamError('Not readable', res.status);
     }
-    const dom = new JSDOM(await readText(res, 3_000_000), { url }); // scripts never run
-    try {
-      const parsed = new Readability(dom.window.document).parse();
-      const holder = dom.window.document.createElement('div');
-      holder.innerHTML = parsed?.content ?? '';
-      // Text only: nothing from the page's own markup reaches the browser.
-      const paragraphs = [...holder.querySelectorAll('p, h2, h3, li, blockquote')]
-        .filter((el) => !el.querySelector('p, li'))
-        .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
-        .filter(Boolean);
-      if (paragraphs.join(' ').length < 400) throw new UpstreamError('Too little text');
-      return { paragraphs, byline: parsed.byline?.trim().slice(0, 120) || undefined };
-    } finally {
-      dom.window.close();
-    }
+    const { document } = parseHTML(await readText(res, 3_000_000)); // parses only; scripts never run
+    const parsed = new Readability(document).parse();
+    const holder = document.createElement('div');
+    holder.innerHTML = parsed?.content ?? '';
+    // Text only: nothing from the page's own markup reaches the browser.
+    const paragraphs = [...holder.querySelectorAll('p, h2, h3, li, blockquote')]
+      .filter((el) => !el.querySelector('p, li'))
+      .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    if (paragraphs.join(' ').length < 400) throw new UpstreamError('Too little text');
+    return { paragraphs, byline: parsed.byline?.trim().slice(0, 120) || undefined };
   }
   throw new UpstreamError('Too many redirects');
 }
