@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsworld</title>
+  <meta name="description" content="News from many sources, by country and topic, arranged your way.">
+  <link rel="icon" href="/images/world.jpg">
+  <link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#view">Skip to stories</a>
+  <header class="masthead">
+    <div class="masthead-top wrap">
+      <a class="brand" href="#/"><img src="/images/world.jpg" alt="" width="36" height="36">Newsworld</a>
+      <nav id="tabs" class="tabs" aria-label="Sections"></nav>
+      <form id="search" class="search" role="search">
+        <input type="search" name="q" placeholder="Search the news" aria-label="Search the news" maxlength="100">
+      </form>
+      <button id="customize" class="on-band" type="button">Customize</button>
+    </div>
+    <div id="filters" class="filters wrap">
+      <select id="country" class="on-band" aria-label="Country"></select>
+      <nav id="topics" class="topics" aria-label="Topics"></nav>
+    </div>
+  </header>
+  <main id="view" class="wrap" tabindex="-1"></main>
+  <dialog id="reader" class="drawer" aria-label="Article"></dialog>
+  <dialog id="settings" class="drawer" aria-label="Customize"></dialog>
+  <noscript><p class="wrap">Newsworld needs JavaScript to load stories.</p></noscript>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
