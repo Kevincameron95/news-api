@@ -32,7 +32,13 @@ export const providers = [
         : section ? `/headlines/section/topic/${section}`
         : country ? '' : '/headlines/section/topic/WORLD';
       const search = path === '/search' ? `${q || 'politics'} when:2d` : undefined;
-      const items = await readFeed(withParams(`https://news.google.com/rss${path}`, { q: search, ...locale }));
+      const url = withParams(`https://news.google.com/rss${path}`, { q: search, ...locale });
+      const items = await readFeed(url).catch(async (err) => {
+        // Google turns away the odd request in a burst; a moment later it's fine.
+        if (err.status !== 429) throw err;
+        await new Promise((done) => setTimeout(done, pacing.googleRetry));
+        return readFeed(url);
+      });
       return items.map((item) => ({
         ...item,
         title: item.source ? item.title.replace(` - ${item.source}`, '') : item.title,
@@ -244,7 +250,7 @@ export function relatedReports(html) {
 }
 
 // GDELT allows one request every five seconds.
-export const pacing = { gdelt: 5200 }; // no wait needed against fixtures
+export const pacing = { gdelt: 5200, googleRetry: 1500 }; // no wait needed against fixtures
 let gdeltFree = 0;
 async function gdeltTurn() {
   const now = Date.now();

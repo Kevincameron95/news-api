@@ -13,6 +13,7 @@ import { rank, unmuted } from '../public/js/rank.js';
 import { fakeFetch } from './fixtures.js';
 
 pacing.gdelt = 0;
+pacing.googleRetry = 0;
 let server;
 let base;
 const get = async (path) => (await fetch(base + path)).json();
@@ -43,6 +44,13 @@ test('one source failing leaves the rest working', async () => {
   const { stories, sources } = await get('news?country=us&topic=top');
   assert.ok(stories.length);
   assert.deepEqual(sources.filter((s) => !s.ok).map((s) => s.id), ['gdelt']);
+});
+
+test('one refusal from Google is retried', async () => {
+  let refused = 0;
+  setFetch(async (url) => (url.includes('news.google') && !refused++ ? new Response('', { status: 429 }) : fakeFetch(url)));
+  const { sources } = await get('news?topic=top&off=gdelt,rss');
+  assert.equal(sources[0].ok, true);
 });
 
 test('a slow source does not hold up the others', async () => {
